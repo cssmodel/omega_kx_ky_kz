@@ -1,0 +1,65 @@
+    parameter(nxe=200,nye=200,nze=200)
+    real*4 damp(nxe,nye,nze),rho(nxe,nye,nze),dampxyz(nxe,nye,nze) 
+    damp=0.0
+    rho=1.0
+   call assign_sponge(damp,nxe,nye,nze,10,0.98,rho,0.01,dampxyz)
+    stop
+    end
+
+
+   subroutine assign_sponge(sponge,nx,ny,nz,npml,dampmax,rho,dt,dampxyz)
+    implicit none
+    integer i,j,k 
+    integer nx,ny,nz,npml
+    real dampmax,rho(nx,ny,nz),dt
+    real sponge(nx,ny,nz)
+    real dampx(nx),dampy(ny),dampz(nz),dampxyz(nx,ny,nz)
+    dampx=1.0
+    dampy=1.0 
+    dampz=1.0
+
+    print *," i am here"
+    j=0
+    do i=nx-npml+1,nx
+        j=j+1
+        dampx(i)= 1.0 - float(j)/npml * (1.0-dampmax)
+        dampx(npml-j+1)=dampx(i)
+    enddo
+    j=0
+    do i=ny-npml+1,ny
+        j=j+1
+        dampy(i)= 1.0 - float(j)/npml * (1.0-dampmax)
+        dampy(npml-j+1)=dampy(i)
+        print *,i,j,dampy(i),dampy(npml-j+1),"i am here"
+    enddo
+    j=0
+    do i=nz-npml+1,nz
+        j=j+1
+        dampz(i)= 1.0 - float(j)/npml * (1.0-dampmax)
+        dampz(npml-j+1)=dampz(i)
+    enddo
+    open(22,file='dampx.out')
+    do i=1,nx
+        write(22,*) i, dampx(i)
+    enddo
+    close(22)
+    open(22,file='dampy.out')
+    do i=1,ny
+        write(22,*) i, dampy(i)
+    enddo
+    close(22)
+    open(22,file='dampz.out')
+    do i=1,nz
+        write(22,*) i, dampz(i)
+    enddo
+    close(22)
+    do i=1,nx
+      do j=1,ny
+        do k=1,nz
+            dampxyz(i,j,k)=dampx(i)*dampy(j)*dampz(k)
+          enddo
+        enddo
+    enddo
+!    sponge = 2*(1-dampxz)/dampxz * rho**3/dt
+    sponge =dampxyz
+    end subroutine
